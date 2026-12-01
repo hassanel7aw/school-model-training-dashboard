@@ -1,14 +1,30 @@
 # School Model Training Dashboard in Power BI
 
-A six-page Power BI dashboard for a training programme shaped like the School Model project: 2,271 training courses in 2,271 schools across 16 education directorates, three training days per course, about 25 trainees a day, over seven months.
+This README explains what I built and how I handled each problem on the way.
 
-I built it to mirror part of the requirements of that project, so the pages, the measures and the filters follow what the work needs day to day: attendance and absence, readiness before the visit, daily operations, quality of the evidence, and the outputs each school has to deliver.
+It is a six-page Power BI dashboard that mirrors part of the requirements of the School Model project: 2,271 training courses in 2,271 schools across 16 education directorates, three training days per course, about 25 trainees a day, over seven months.
 
 **The data is synthetic.** I generated it myself to match the project's structure, so the numbers look realistic but they are not real. There are no real schools, trainers or trainees in it.
 
-## The data
+## The brief, and where I started
 
-The workbook has 11 tables:
+The job was a tracking dashboard for a large programme running over hundreds of operating days in thousands of schools. I did not start with charts. I started with who opens the dashboard and what they need to know, and ended up with five questions. Each one became a page:
+
+| Question | Page |
+| --- | --- |
+| How is the programme doing overall? | Overview (نظرة عامة) |
+| Are trainees showing up? | Attendance (الحضور) |
+| Is each school ready before the visit? | Readiness (الجاهزية) |
+| What happens in the field every day? | Operations (التشغيل) |
+| Is the evidence and the output complete? | Quality and Outputs (الجودة, المخرجات) |
+
+Every page leads with the numbers a decision maker needs, with the detail underneath.
+
+## The data: problem and fix
+
+**Problem:** there is no real data to work on, and a dashboard built on random numbers says nothing.
+
+**Fix:** I built a workbook with 11 tables that follow the project's structure:
 
 | Table | What is in it |
 | --- | --- |
@@ -24,26 +40,44 @@ The workbook has 11 tables:
 | المخرجات | photos, shields and final report status per school |
 | المدارس (الجاهزية) | one row per school: region, directorate, course, hall, internet, catering and hall booking status |
 
-I also added a Date table and a separate measures table.
+I also built a chain into the data on purpose: schools whose course had lower attendance are more likely to have readiness gaps, and those gaps come back later as operational challenges, lower evidence completion and slower outputs. That way the pages connect and there is something to read.
 
-The workbook keeps the mistakes I wanted to practise on in Power Query: duplicate rows, dates written in different formats, blank cells, the same directorate name written in different ways, and cost numbers mixed with "ريال" and commas. All of it was cleaned in Power Query before loading.
+**Problem:** real data is never clean, so I kept the usual mistakes in the workbook: duplicate rows, dates in different formats, blank cells, the same directorate written in different ways, and costs mixed with "ريال" and commas.
 
-The data also has a chain built into it on purpose, so the dashboard shows something worth reading: schools whose course had lower attendance are more likely to have readiness gaps, and those gaps come back later as operational challenges, lower evidence completion and slower outputs.
+**Fix:** all of it was cleaned in Power Query before loading, so everything after that works on stable data.
 
 ## The model
 
 ![The data model](Screenshots/00-data-model.jpg)
 
-Five dimensions (الإدارات، المدربون، الدورات، المتدربون، المدارس (الجاهزية)) and six fact tables (التسجيلات، الحضور، التكاليف، التشغيل، الجودة، المخرجات), all joined to the Date table. The courses-to-schools relationship is the one I set to filter in both directions so the directorate and course slicers reach the school pages.
+Five dimensions (الإدارات، المدربون، الدورات، المتدربون، المدارس (الجاهزية)) and six fact tables (التسجيلات، الحضور، التكاليف، التشغيل، الجودة، المخرجات), all joined to the Date table. All measures sit in one separate table, grouped in display folders by table name, so anyone opening the file can find a measure fast.
+
+## Key measures
+
+There are about 46 measures, and many of them are the same pattern on a different status. These are the ones where the calculation choice needs explaining:
+
+| Measure | Calculation | Why |
+| --- | --- | --- |
+| Attendance Rate | present rows / all attendance rows | absence and excused use the same denominator, so the three add up to 100% |
+| Completion Rate | completed registrations / all registrations | withdrawal rate works the same way |
+| Total Trainees | `DISTINCTCOUNT` on trainee code | a trainee in three courses counts once |
+| Hall Ready Rate | `DIVIDE(CALCULATE([Schools], hall status = "ready"), [Schools])` | same pattern for the other readiness rates; the denominator is always the schools in the current filter |
+| Avg Active Schools per Day | active school days / operating days | operating days count distinct dates, not rows |
+| Open Escalations | operation rows with escalation status "open" | |
+| Avg Evidence Completion | average of evidence completion % | |
+| On-Time Rate | quality rows marked on time / all quality rows | |
+| Quality Schools, Outputs Schools | `DISTINCTCOUNT` on school code | so the cards match the school count, not the row count |
+
+The rest (photos, shields and report rates, cost, course counts and so on) follow the same approach.
 
 ## The six pages
 
 1. **نظرة عامة** — six cards (total courses, courses started, total trainees, completion rate, attendance rate, total cost), courses by month, by field and by type. Slicers: year, directorate, field, course type.
-2. **الحضور** — cards for registrations, attendance, absence, excused and withdrawal rates, then attendance by month, by course type and by directorate, with trainer, field, type, year and directorate slicers.
-3. **الجاهزية** — school count and hall readiness, internet, catering and hall booking rates, schools by visit month, unready schools by region, and a readiness table by region. Slicers: region, hall status, visit month.
-4. **التشغيل** — active school days, operating days, average active schools a day, trainees attended and open escalations, plus active days by region and by month, the top 10 coordinators, and escalations by status and by region.
-5. **الجودة** — quality schools, average evidence completion, on-time rate and open corrective actions, with evidence completion by region, the lowest 10 schools, on-time share by region and the corrective action donut.
-6. **المخرجات** — outputs schools, photos uploaded, reports ready and shields delivered, the status of each one, and the three output rates compared by region.
+2. **الحضور** — registrations and the attendance, absence, excused and withdrawal rates, then attendance by month, course type and directorate.
+3. **الجاهزية** — school count and the hall, internet, catering and hall booking rates, and unready schools by region. Slicers: region, hall status, visit month.
+4. **التشغيل** — active school days, operating days, the daily average and open escalations, plus the top 10 coordinators.
+5. **الجودة** — evidence completion, on-time rate and open corrective actions, and the lowest 10 schools on evidence completion.
+6. **المخرجات** — photos uploaded, shields delivered and final report ready rates, compared by region.
 
 ![Readiness](Screenshots/04-readiness.jpg)
 
@@ -55,35 +89,30 @@ Five dimensions (الإدارات، المدربون، الدورات، المت
 
 ![Outputs](Screenshots/01-outputs.jpg)
 
-## How I calculated things
+## Problems I hit and how I fixed them
 
-- **Attendance Rate** is present rows divided by all attendance rows. Absence and excused rates use the same denominator, so the three add up to 100%.
-- **Completion Rate** is completed registrations divided by all registrations; **Withdrawal Rate** is the same idea for withdrawn ones.
-- **Total Trainees** counts distinct trainee codes in the registrations table, not rows, so a trainee in three courses is counted once.
-- **Readiness rates** are all built the same way: `DIVIDE(CALCULATE([Schools], 'المدارس (الجاهزية)'[status] = "..."), [Schools])`, so the denominator is always the number of schools in the current filter.
-- **Active School Days** counts operations rows where the school is marked active. **Operating Days** counts distinct dates in the operations table, and the daily average divides one by the other.
-- **Quality Schools** and **Outputs Schools** count distinct school codes in those tables, so the cards match the school count instead of the number of rows.
-- All measures sit in one measures table, grouped in display folders by table name.
+- **The directorate and course slicers did not filter the school pages.** The courses table and the schools table were connected but the filter only travelled one way. I set the cross-filter direction on that relationship to Both, then checked that the main numbers (2,271 schools, 88.90%, 5,496) did not move.
+- **Some cards did not respond to slicers.** Their measures counted rows in the wrong table. I rebuilt the trainee count on distinct trainee codes and the attendance rate on the attendance table.
+- **Months sorted alphabetically.** The month column came in as text, so I changed it to a date.
+- **A card showed a blank where it should have shown zero.** Fixed so it does not look like a fault.
+- **Duplicate rows and mixed date formats in the source.** Cleaned in Power Query before loading.
+
+The rule I followed: every time I change something in the model, I go back and check the main numbers did not move.
 
 ## What the data shows
 
 - 2,271 schools. Hall readiness 88.90%, internet 90.93%, catering confirmed 92.51%, hall booking complete 91.46%.
 - 5,496 active school days over 701 operating days, about 8 schools active on a normal day.
 - 150,000 registrations: attendance 79.86%, absence 13.10%, excused 7.03%, withdrawal 13.27%.
-- 370,508 trainee attendances recorded in the operations log.
 - Quality: average evidence completion 89%, on-time 83%, and 621 open corrective actions.
 - Outputs: photos uploaded 87%, shields delivered 73%, final report ready 83%.
 - 439 open escalations out of 5,496 operation records.
-
-## Mistakes I fixed on the way
-
-- The directorate and course slicers did not filter the school pages. The courses table and the schools table were connected but the filter only travelled one way. I set the cross-filter direction on that relationship to Both, then checked that the main numbers (2,271 schools, 88.90%, 5,496) did not move.
-- Some cards did not respond to slicers because their measures counted rows in the wrong table. I rebuilt the trainee count on distinct trainee codes and the attendance rate on the attendance table.
-- The month column came in as text, so it sorted alphabetically instead of by month. I changed it to a date.
-- A card showed a blank where it should have shown zero.
-- Duplicate rows and mixed date formats in the source, fixed in Power Query before loading.
 
 ## Files
 
 - `School Model Training Dashboard.pbix` — the Power BI file, with the data loaded inside it.
 - `Screenshots/` — the model and the pages.
+
+---
+
+Hassan Elhaw
