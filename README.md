@@ -2,25 +2,6 @@
 
 This README explains what I built and how I handled each problem on the way.
 
-It is a six-page Power BI dashboard that mirrors part of the requirements of the School Model project: 2,271 training courses in 2,271 schools across 16 education directorates, three training days per course, about 25 trainees a day, over seven months.
-
-**The data is synthetic.** I generated it myself to match the project's structure, so the numbers look realistic but they are not real. There are no real schools, trainers or trainees in it.
-
-## The brief, and where I started
-
-The job was a tracking dashboard for a large programme running over hundreds of operating days in thousands of schools. I did not start with charts. I started with who opens the dashboard and what they need to know, and ended up with five questions. Each one became a page:
-
-| Question | Page |
-| --- | --- |
-
-This README explains what I built and how I handled each problem on the way.
-
-It is a six-page Power BI dashboard that mirrors part of the requirements of the School Model project: 2,271 training courses in 2,271 schools across 16 education directorates, three training days per course, about 25 trainees a day, and a seven-month contract.
-
-**The data is synthetic.** I generated it myself to match the project's structure, so the numbers look realistic but they are not real. There are no real schools, trainers or trainees in it. The data itself covers the period from December 2024 up to about today.
-
-This README explains what I built and how I handled each problem on the way.
-
 It is a six-page Power BI dashboard that mirrors part of the requirements of the School Model project: 2,271 training courses in 2,271 schools across 16 education directorates, three training days per course, and about 25 trainees a day.
 
 **The data is synthetic.** I generated it myself to match the project's structure, so the numbers look realistic but they are not real. There are no real schools, trainers or trainees in it.
